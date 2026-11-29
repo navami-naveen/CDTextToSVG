@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f4f1">
+  <meta name="description" content="An academic compiler workbench for inspecting each stage of text-to-SVG translation.">
+  <title>Text-to-SVG Transpiler Workbench</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main class="workbench">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Text-to-SVG Workbench home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span>compiler<span class="brand-slash">/</span>lab</span>
+      </a>
+      <div class="topbar-meta"><span class="live-dot"></span> CLIENT-SIDE PIPELINE <span class="meta-divider">/</span> SVG 1.1</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">COMPILER DESIGN · MODULES 01–05</p>
+        <h1 id="page-title">Text-to-SVG Transpiler Workbench</h1>
+      </div>
+      <p class="intro-note">Inspect each translation phase, from source tokens<br>to intermediate code and SVG 1.1 output.</p>
+    </section>
+
+    <section class="actionbar" aria-label="Editor actions">
+      <div class="action-group">
+        <button id="compile-button" class="button button-primary" type="button"><span class="play-icon" aria-hidden="true">▶</span> Compile / Run <kbd>Ctrl ↵</kbd></button>
+        <button id="sample-button" class="button button-quiet" type="button">Load sample</button>
+        <button id="clear-button" class="button button-quiet" type="button">Clear editor</button>
+      </div>
+      <span id="compile-state" class="compile-state" role="status" aria-live="polite"><span class="state-dot"></span> Ready to compile</span>
+    </section>
+
+    <section class="primary-grid" aria-label="Source editor and SVG output">
+      <article class="panel editor-panel">
+        <div class="panel-heading">
+          <div class="panel-title"><span class="section-index">01</span><h2>Source</h2></div>
+          <span class="file-label"><span class="file-dot"></span> drawing.glyph</span>
+        </div>
+        <label class="visually-hidden" for="source-editor">Drawing language source code</label>
+        <div class="editor-wrap">
+          <pre id="line-numbers" class="line-numbers" aria-hidden="true"></pre>
+          <textarea id="source-editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-describedby="editor-hint"></textarea>
+        </div>
+        <div class="editor-footer"><span id="editor-hint">LANGUAGE: GLYPH 01</span><span>UTF-8 <span class="footer-separator">·</span> LF</span></div>
+      </article>
+
+      <article class="panel preview-panel">
+        <div class="panel-heading">
+          <div class="panel-title"><span class="section-index">05</span><h2>Live SVG Preview</h2></div>
+          <span id="canvas-size" class="dimension-label">NO CANVAS</span>
+        </div>
+        <div id="preview" class="preview-surface" aria-label="Compiled vector preview">
+          <div class="preview-empty"><span class="empty-mark" aria-hidden="true">◇</span><span>Your drawing appears here</span><span class="empty-caption">Compile a script to render the canvas</span></div>
+        </div>
+        <div class="preview-footer"><span><span class="preview-dot"></span> VECTOR PREVIEW</span><span id="shape-count">0 OBJECTS</span></div>
+      </article>
+    </section>
+
+    <section class="target-grid" aria-label="Target SVG code">
+      <article class="panel code-panel">
+        <div class="panel-heading">
+          <div class="panel-title"><span class="section-index">TARGET</span><h2>Generated SVG 1.1</h2></div>
+          <button id="copy-button" class="copy-button" type="button" disabled title="Copy SVG markup" aria-label="Copy SVG markup"><span aria-hidden="true">▣</span> Copy</button>
+        </div>
+        <pre class="code-output"><code id="generated-code" aria-label="Generated SVG markup"></code></pre>
+      </article>
+    </section>
+
+    <section class="inspector panel" aria-label="Compiler phase inspector">
+      <div class="inspector-heading">
+        <div class="panel-title"><span class="section-index">PHASES 01–04</span><h2>Compiler Inspector</h2></div>
+        <span id="inspector-state" class="terminal-tag">COMPILE TO INSPECT</span>
+      </div>
+      <div class="tab-list" role="tablist" aria-label="Compiler phases">
+        <button class="inspector-tab" id="tab-tokens" role="tab" aria-selected="true" aria-controls="panel-tokens" tabindex="0" data-tab="tokens" type="button">01&nbsp; Lexer Tokens <span id="token-count" class="tab-count">0</span></button>
+        <button class="inspector-tab" id="tab-ast" role="tab" aria-selected="false" aria-controls="panel-ast" tabindex="-1" data-tab="ast" type="button">02&nbsp; AST View</button>
+        <button class="inspector-tab" id="tab-icg" role="tab" aria-selected="false" aria-controls="panel-icg" tabindex="-1" data-tab="icg" type="button">03&nbsp; Intermediate Code</button>
+        <button class="inspector-tab" id="tab-semantic" role="tab" aria-selected="false" aria-controls="panel-semantic" tabindex="-1" data-tab="semantic" type="button">04&nbsp; Semantic &amp; Symbol Table</button>
+      </div>
+      <div class="inspector-body">
+        <section id="panel-tokens" class="tab-panel" role="tabpanel" aria-labelledby="tab-tokens" data-panel="tokens">
+          <div class="phase-caption"><span>LEXICAL ANALYSIS</span><span id="token-summary">Token stream with source coordinates</span></div>
+          <div class="table-wrap inspector-table-wrap">
+            <table>
+              <thead><tr><th scope="col">LINE</th><th scope="col">COLUMN</th><th scope="col">TYPE</th><th scope="col">VALUE</th></tr></thead>
+              <tbody id="token-rows"><tr class="empty-row"><td colspan="4">Compile to inspect tokens</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+        <section id="panel-ast" class="tab-panel" role="tabpanel" aria-labelledby="tab-ast" data-panel="ast" hidden>
+          <div class="phase-caption"><span>ABSTRACT SYNTAX TREE</span><span>Recursive-descent parser output</span></div>
+          <div id="ast-output" class="inspector-code ast-tree" role="tree"><span class="empty-note">Compile source to build its abstract syntax tree.</span></div>
+          <details class="grammar-details"><summary>Formal EBNF grammar</summary><pre id="grammar-output" class="inspector-code grammar-code"></pre></details>
+        </section>
+        <section id="panel-icg" class="tab-panel" role="tabpanel" aria-labelledby="tab-icg" data-panel="icg" hidden>
+          <div class="phase-caption"><span>INTERMEDIATE CODE GENERATION</span><span>Three-address code · indexed representations</span></div>
+          <div class="ir-grid">
+            <div class="ir-block"><h3>Three-Address Code</h3><pre id="tac-output" class="inspector-code"><code>Compile source to generate TAC.</code></pre></div>
+            <div class="ir-block"><h3>Quadruples [Op, Arg1, Arg2, Result]</h3><div class="table-wrap compact-table-wrap"><table><thead><tr><th>#</th><th>OP</th><th>ARG 1</th><th>ARG 2</th><th>RESULT</th></tr></thead><tbody id="quadruple-rows"><tr class="empty-row"><td colspan="5">No intermediate instructions</td></tr></tbody></table></div></div>
+            <div class="ir-block"><h3>Triples [Index, Op, Arg1, Arg2]</h3><div class="table-wrap compact-table-wrap"><table><thead><tr><th>#</th><th>OP</th><th>ARG 1</th><th>ARG 2</th></tr></thead><tbody id="triple-rows"><tr class="empty-row"><td colspan="4">No intermediate instructions</td></tr></tbody></table></div></div>
+          </div>
+        </section>
+        <section id="panel-semantic" class="tab-panel" role="tabpanel" aria-labelledby="tab-semantic" data-panel="semantic" hidden>
+          <div class="phase-caption"><span>SEMANTIC ANALYSIS</span><span>Validation log and global/canvas scope</span></div>
+          <div class="semantic-grid">
+            <div class="semantic-block"><h3>Validation Log</h3><div id="semantic-log" class="semantic-log"><p class="empty-note">Compile source to validate types, ranges, colors, and scope.</p></div></div>
+            <div class="semantic-block"><h3>Symbol Table</h3><div class="table-wrap compact-table-wrap"><table><thead><tr><th>NAME</th><th>KIND</th><th>TYPE</th><th>VALUE</th><th>SCOPE</th><th>LINE</th></tr></thead><tbody id="symbol-rows"><tr class="empty-row"><td colspan="6">No symbols</td></tr></tbody></table></div></div>
+          </div>
+        </section>
+      </div>
+      <div class="compiler-console">
+        <div class="console-heading"><span>COMPILER STATUS</span><span class="terminal-tag">PHASE LOG</span></div>
+        <div id="build-log" class="build-log" role="log" aria-live="polite"><div class="log-placeholder">Waiting for source input<span class="cursor">_</span></div></div>
+      </div>
+    </section>
+    <footer class="page-footer"><span>TEXT-TO-SVG TRANSPILER <span class="footer-separator">·</span> RUNS ENTIRELY IN YOUR BROWSER</span><span>NO NETWORK. NO RUNTIME DEPENDENCIES.</span></footer>
+  </main>
+</body>
+</html>
